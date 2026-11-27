@@ -585,7 +585,7 @@ async function submitForm(){
     window.scrollTo(0,0);
   }catch(err){
     btn.disabled=false;btn.textContent='体験を予約する';
-    alert('予約を確認できませんでした。'+(err.message&&!/fetch|JSON|Load failed|NetworkError|Unexpected/i.test(err.message)?'\n'+err.message:'')+'\n\n確認メールが届いていない場合は、公式LINEかお電話（0859-49-5275）でお知らせください。');
+    alert('予約を確認できませんでした。'+(err.message&&!/fetch|JSON|Load failed|NetworkError|Unexpected/i.test(err.message)?'\n'+err.message:'')+'\n\n確認メールが届いていない場合は、公式LINEでお知らせください。');
     loadSlots();
   }
 }
