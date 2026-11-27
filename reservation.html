@@ -30,12 +30,6 @@ body{font-family:'Noto Serif JP','M PLUS Rounded 1c',sans-serif;background:var(-
 .fg .hint{font-size:9px;color:#b0a89c;font-weight:400}
 .fg input{font-size:14px;padding:10px 14px;border:1px solid var(--card-border);border-radius:10px;background:#fff;color:var(--text);font-family:inherit;width:100%;outline:none;-webkit-appearance:none;appearance:none;box-sizing:border-box;max-width:100%}
 .fg input[type=date]{min-height:44px;display:block;width:100%;max-width:100%}
-.trainer-label{font-size:10px;color:var(--text-sub);font-weight:500;margin-bottom:10px}
-.trainer-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:4px}
-.trainer-btn{padding:12px 6px;border:1.5px solid var(--accent);border-radius:10px;background:#fff;color:var(--text);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.15s}
-.trainer-btn:hover{background:#faf9f5}
-.trainer-btn.selected{background:var(--btn-gradient);color:#fff;border-color:transparent}
-.trainer-note{font-size:10px;color:#aaa;margin-top:8px}
 .time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
 .time-btn{padding:10px 6px;border:1.5px solid var(--accent);border-radius:10px;background:#fff;color:var(--text);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all 0.15s;position:relative}
 .time-btn:hover{background:#faf9f5}
@@ -103,12 +97,6 @@ body{font-family:'Noto Serif JP','M PLUS Rounded 1c',sans-serif;background:var(-
             <a href="https://lin.ee/66T2qpG" class="line-btn" target="_blank" rel="noopener"><span class="line-btn-icon">💬</span>当日予約をLINEで問い合わせる</a>
           </div>
         </div>
-        <div class="trainer-label">担当トレーナー（任意）</div>
-        <div class="trainer-grid">
-          <button type="button" class="trainer-btn selected" onclick="selectTrainer('稲田',this)">稲田</button>
-          <button type="button" class="trainer-btn" onclick="selectTrainer('長尾',this)">長尾</button>
-        </div>
-        <div class="trainer-note">※ 選択しなくても予約できます</div>
       </div>
       <div class="card" id="slot-card" style="display:none">
         <div class="card-title">希望時間帯（50分セッション）</div>
@@ -180,7 +168,7 @@ function isClosedPeriod(dateStr){
 }
 
 let selectedStart=null,selectedEnd=null;
-let selectedTrainer='稲田'; // デフォルト担当
+const selectedTrainer='稲田'; // 担当は稲田に固定（スタッフが増えたら選択式を検討）
 let lastSlotsData=null;
 
 const today=new Date();
@@ -205,12 +193,6 @@ function initDefaultDate(){
   }
 }
 let _slotReq=0; // 日付を素早く切り替えた時に古い結果が混ざらないようにする
-
-function selectTrainer(name,btn){
-  if(selectedTrainer===name){selectedTrainer='';btn.classList.remove('selected');}
-  else{selectedTrainer=name;document.querySelectorAll('.trainer-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');}
-  renderTimeGrid();
-}
 
 function renderTimeGrid(){
   const grid=document.getElementById('time-grid');

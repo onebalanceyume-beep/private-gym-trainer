@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="ONE-TRE入会予約">
+<link rel="apple-touch-icon" href="onetre_logo.png?v=2">
+<link rel="icon" href="onetre_logo.png?v=2">
+<title>ONE-TRE — 入会予約</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#111;--gold:#b89a5a;--line:#e4e0d6;--sub:#6b665c}
+body{font-family:Helvetica,Arial,'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;background:#f6f4ef;color:var(--ink);-webkit-text-size-adjust:100%}
+.app{max-width:480px;margin:0 auto;background:#fff;min-height:100vh}
+.hd{background:var(--ink);color:#fff;padding:22px 20px 18px;border-bottom:3px solid var(--gold)}
+.logo{font-size:24px;letter-spacing:.28em}
+.logo-sub{font-size:9px;color:var(--gold);letter-spacing:.24em;margin-top:5px}
+.body{padding:24px 20px 40px}
+h1{font-size:24px;margin-bottom:6px}
+.lead{font-size:13px;color:var(--sub);line-height:1.7;margin-bottom:24px}
+h2{font-size:14px;margin:0 0 12px;padding-left:10px;border-left:4px solid var(--gold)}
+section{margin-bottom:28px}
+label{display:block;font-size:12px;color:var(--sub);margin:0 0 6px}
+input{width:100%;font-size:16px;font-family:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);margin-bottom:14px;-webkit-appearance:none;appearance:none;min-height:48px;display:block}
+input:focus{outline:2px solid var(--gold)}
+.note{font-size:11px;color:var(--sub);line-height:1.7;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.t{padding:12px 4px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink);border:1px solid var(--ink);border-radius:8px;cursor:pointer}
+.t.sel{background:var(--ink);color:var(--gold);border-color:var(--ink);font-weight:700}
+.t:disabled{border-color:var(--line);color:#aaa;background:#f3f2ee;cursor:default}
+.msg{font-size:13px;line-height:1.7;padding:8px 0;color:var(--sub)}
+.msg.err{color:#b3261e}
+.picked{margin-top:12px;padding:12px;text-align:center;font-weight:700;border:1px solid var(--gold);border-radius:8px;display:none}
+.btn{display:block;width:100%;padding:16px;font-size:16px;font-weight:700;font-family:inherit;letter-spacing:.06em;background:var(--ink);color:#fff;border:2px solid var(--gold);border-radius:10px;cursor:pointer;text-align:center;text-decoration:none}
+.btn:disabled{opacity:.5}
+.line{display:block;text-align:center;margin-top:18px;font-size:13px;color:var(--ink)}
+.box{text-align:center;padding:24px 0}
+.box h1{margin-bottom:14px}
+.box p{font-size:14px;line-height:1.9;margin-bottom:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hd">
+    <div class="logo">ONE-TRE</div>
+    <div class="logo-sub">PERSONAL TRAINING GYM</div>
+  </div>
+  <div class="body">
+
+    <div id="form-area">
+      <h1>入会予約</h1>
+      <p class="lead">体験を受けられた方の、入会手続きの予約です。<br>日時を選んで、3つ入力するだけです。</p>
+
+      <section>
+        <h2>ご希望の日時</h2>
+        <label for="date">日付（日曜・祝日・お盆・年末年始はお休み）</label>
+        <input type="date" id="date">
+        <div class="msg" id="slot-msg" aria-live="polite"></div>
+        <div class="grid" id="grid"></div>
+        <div class="picked" id="picked"></div>
+        <p class="note" style="margin:12px 0 0">ご予約は前日まで。当日の場合は公式LINEでお問い合わせください。</p>
+      </section>
+
+      <section>
+        <h2>お客様情報</h2>
+        <label for="name">お名前</label>
+        <input type="text" id="name" autocomplete="name" maxlength="50">
+        <label for="email">メールアドレス</label>
+        <input type="email" id="email" autocomplete="email" inputmode="email" maxlength="100">
+        <label for="address">住所</label>
+        <input type="text" id="address" autocomplete="street-address" maxlength="200">
+      </section>
+
+      <button type="button" class="btn" id="submit">入会予約をする</button>
+      <a class="line" href="https://lin.ee/66T2qpG" target="_blank" rel="noopener">ご不明な点は公式LINEへ →</a>
+    </div>
+
+    <div class="box" id="done-area" hidden>
+      <h1>入会予約を受け付けました</h1>
+      <p><b id="done-date"></b><br>確認メールをお送りしました。<br>キャンセルはメール内のリンクからできます。</p>
+      <a class="btn" href="https://one-tre.com/">ホームページへ</a>
+    </div>
+
+    <div class="box" id="cancel-area" hidden>
+      <h1>入会予約のキャンセル</h1>
+      <p id="cancel-info">確認中...</p>
+      <button type="button" class="btn" id="cancel-btn" hidden>この予約をキャンセルする</button>
+      <a class="line" id="again" href="nyukai_yoyaku.html" hidden>もう一度予約する →</a>
+      <a class="line" href="https://lin.ee/66T2qpG" target="_blank" rel="noopener">公式LINEで連絡する →</a>
+    </div>
+
+  </div>
+</div>
+<script>
+const GAS_URL='https://script.google.com/macros/s/AKfycbzlR1zmKyyLcvWANYpKiO7oPqaaGlx-BOPKhi7redVr1G2MQ0Gj0WRBLLL46jeUxKI/exec';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+let start=null,reqNo=0;
+
+async function api(params){
+  const q=new URLSearchParams(Object.assign({},params,{t:Date.now()}));
+  const res=await fetch(GAS_URL+'?'+q.toString(),{cache:'no-store'});
+  return res.json();
+}
+function slotMessage(text,isError){
+  $('slot-msg').textContent=text;
+  $('slot-msg').className='msg'+(isError?' err':'');
+}
+
+async function loadSlots(){
+  const no=++reqNo;
+  const date=$('date').value;
+  start=null;
+  $('grid').innerHTML='';
+  $('picked').style.display='none';
+  if(!date)return null;
+  if(date<$('date').min){slotMessage('予約は前日までです。別の日をお選びください。',true);return null;}
+  slotMessage('空き時間を確認中...',false);
+  try{
+    const data=await api({action:'getTaikenSlots',date});
+    if(no!==reqNo)return null;
+    if(data.error){slotMessage(data.error,true);return data;}
+    const open=(data.slots||[]).filter(s=>!s.full).length;
+    slotMessage(open?'時間をお選びください':'この日は満員です。別の日をお選びください。',!open);
+    (data.slots||[]).forEach(s=>{
+      const b=document.createElement('button');
+      b.type='button';b.className='t';
+      b.textContent=s.full?s.label+' 満':s.label;
+      b.disabled=!!s.full;
+      b.onclick=()=>{
+        document.querySelectorAll('.t').forEach(x=>x.classList.remove('sel'));
+        b.classList.add('sel');
+        start=s.start;
+        const d=new Date(date+'T00:00:00');
+        $('picked').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日（'+'日月火水木金土'[d.getDay()]+'） '+s.label+'〜';
+        $('picked').style.display='block';
+      };
+      $('grid').appendChild(b);
+    });
+    return data;
+  }catch(e){
+    if(no===reqNo)slotMessage('空き時間を読み込めませんでした。もう一度日付を選ぶか、公式LINEでお知らせください。',true);
+    return null;
+  }
+}
+
+// 翌日以降で最初の営業日を自動で表示
+async function init(){
+  const d=new Date();d.setDate(d.getDate()+1);
+  $('date').min=ymd(d);
+  $('date').onchange=loadSlots;
+  for(let i=0;i<14;i++){
+    $('date').value=ymd(d);
+    if(d.getDay()!==0){
+      const data=await loadSlots();
+      if(!data||!data.error)return;
+    }
+    d.setDate(d.getDate()+1);
+  }
+}
+
+$('submit').onclick=async()=>{
+  const name=$('name').value.trim(),email=$('email').value.trim(),address=$('address').value.trim();
+  if(!start){alert('ご希望の日時を選んでください');return;}
+  if(!name||!email||!address){alert('お名前・メールアドレス・住所を入力してください');return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert('メールアドレスの形式が正しくありません');return;}
+  const btn=$('submit');
+  btn.disabled=true;btn.textContent='送信中...';
+  try{
+    const data=await api({action:'saveNyukai',name,email,address,start});
+    if(!data.ok)throw new Error(data.error||'');
+    $('done-date').textContent=data.date;
+    $('form-area').hidden=true;
+    $('done-area').hidden=false;
+    window.scrollTo(0,0);
+  }catch(e){
+    btn.disabled=false;btn.textContent='入会予約をする';
+    const reason=e.message&&!/fetch|JSON|Load failed|NetworkError|Unexpected/i.test(e.message)?'\n'+e.message:'';
+    alert('予約を確認できませんでした。'+reason+'\n\n確認メールが届いていない場合は、公式LINEでお知らせください。');
+    loadSlots();
+  }
+};
+
+// 確認メールのリンクから開いた場合はキャンセル画面
+async function cancelMode(token){
+  $('form-area').hidden=true;
+  $('cancel-area').hidden=false;
+  const info=$('cancel-info'),btn=$('cancel-btn');
+  try{
+    const data=await api({action:'getNyukai',token});
+    if(!data.ok){info.textContent=data.error||'予約が見つかりません';return;}
+    if(data.status==='キャンセル'){info.textContent='この予約はキャンセル済みです。';$('again').hidden=false;return;}
+    info.textContent=data.name+' 様　'+data.date;
+    btn.hidden=false;
+    btn.onclick=async()=>{
+      btn.disabled=true;btn.textContent='処理中...';
+      try{
+        const r=await api({action:'cancelNyukai',token});
+        if(!r.ok){info.textContent=r.error;btn.hidden=true;return;}
+        info.textContent='キャンセルしました。確認メールをお送りしました。';
+        btn.hidden=true;$('again').hidden=false;
+      }catch(e){
+        btn.disabled=false;btn.textContent='この予約をキャンセルする';
+        alert('キャンセルを確認できませんでした。公式LINEでお知らせください。');
+      }
+    };
+  }catch(e){info.textContent='読み込めませんでした。公式LINEでご連絡ください。';}
+}
+
+const token=new URLSearchParams(location.search).get('token');
+if(token)cancelMode(token);else init();
+</script>
+</body>
+</html>
