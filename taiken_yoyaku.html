@@ -332,6 +332,17 @@ body[data-mode="men"] .back-btn{background:var(--men-card);color:var(--men-gold)
         </div>
       </div>
 
+      <!-- 5-3. トレーニングの強度（任意） -->
+      <div class="card">
+        <div class="card-title">トレーニングの強度はどれくらいが希望ですか？（任意）</div>
+        <div class="radio-grid" style="margin-bottom:10px">
+          <button type="button" class="radio-btn" onclick="selectKyodo('軽め',this)">軽め</button>
+          <button type="button" class="radio-btn" onclick="selectKyodo('普通',this)">普通</button>
+          <button type="button" class="radio-btn" onclick="selectKyodo('しっかり',this)">しっかり</button>
+        </div>
+        <div class="fg-note" style="margin-top:0">好きな強度を選んでOK。<br>体の状態を見ながら無理なく安全に進めるから安心してね。</div>
+      </div>
+
       <!-- 6. 体験規約 -->
       <div class="card">
         <div class="card-title">体験規約</div>
@@ -394,7 +405,7 @@ function isClosedPeriod(dateStr){
 }
 
 let selectedMode='';
-const selected={age:''};
+const selected={age:'',kyodo:''};
 const checked={kikkake:[],mokuteki:[],shoujou:[]};
 let selectedStart=null,selectedEnd=null;
 
@@ -447,6 +458,19 @@ function selectMode(mode){
 function selectRadio(key,val,btn){
   selected[key]=val;
   const grid=btn.parentElement;
+  grid.querySelectorAll('.radio-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+// 強度は任意。もう一度押すと選択解除（未選択に戻る）
+function selectKyodo(val,btn){
+  const grid=btn.parentElement;
+  if(selected.kyodo===val){
+    selected.kyodo='';
+    btn.classList.remove('selected');
+    return;
+  }
+  selected.kyodo=val;
   grid.querySelectorAll('.radio-btn').forEach(b=>b.classList.remove('selected'));
   btn.classList.add('selected');
 }
@@ -560,7 +584,8 @@ async function submitForm(){
   const mokutekiStr=checked.mokuteki.join('・');
   const shoujouOther=(document.getElementById('shoujou-other').value||'').trim();
   const shoujouStr=checked.shoujou.map(v=>(v==='その他'&&shoujouOther)?'その他（'+shoujouOther+'）':v).join('・');
-  const undouStr='目的：'+mokutekiStr+(shoujouStr?'／症状：'+shoujouStr:'');
+  const kyodoStr=selected.kyodo||'未選択';
+  const undouStr='目的：'+mokutekiStr+(shoujouStr?'／症状：'+shoujouStr:'')+'／強度：'+kyodoStr;
   const btn=document.getElementById('submit-btn');
   btn.disabled=true;btn.textContent='送信中...';
   const params=new URLSearchParams({
@@ -572,6 +597,7 @@ async function submitForm(){
     undou:undouStr,
     mokuteki:mokutekiStr,
     shoujou:shoujouStr,
+    kyodo:kyodoStr,
     start:selectedStart,
     end:selectedEnd
   });
