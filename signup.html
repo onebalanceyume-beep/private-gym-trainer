@@ -362,6 +362,15 @@
         <input type="text" id="f-goal" placeholder="健康な体づくり / ダイエット など">
       </div>
 
+      <div class="field">
+        <label>トレーニングの強度（任意）</label>
+        <div class="radio-row" id="kyodo-group">
+          <div class="radio-chip" data-val="少し軽め">少し軽め</div>
+          <div class="radio-chip" data-val="普通">普通</div>
+          <div class="radio-chip" data-val="ちょいキツめ">ちょいキツめ</div>
+        </div>
+      </div>
+
       <div class="section-ttl">
         <div class="lbl">PRICE</div>
         <div class="nm">料金プラン</div>
@@ -501,6 +510,7 @@ let state = {
   course: null,
   coursePrice: 0,
   age: '',
+  kyodo: '',
   pair: false
 };
 
@@ -555,6 +565,20 @@ document.querySelectorAll('#age-group .radio-chip').forEach(el => {
     el.classList.add('active');
     state.age = el.dataset.val;
     validate();
+  });
+});
+
+// 強度は任意。もう一度押すと選択解除（未選択に戻る）
+document.querySelectorAll('#kyodo-group .radio-chip').forEach(el => {
+  el.addEventListener('click', () => {
+    if(state.kyodo === el.dataset.val){
+      state.kyodo = '';
+      el.classList.remove('active');
+      return;
+    }
+    document.querySelectorAll('#kyodo-group .radio-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    state.kyodo = el.dataset.val;
   });
 });
 
@@ -715,6 +739,7 @@ submitBtn.addEventListener('click', async () => {
     address: $('f-address').value.trim(),
     age: state.age,
     goal: $('f-goal').value.trim(),
+    kyodo: state.kyodo || '未選択',
     course: state.course,
     coursePrice: state.coursePrice,
     entryFee: ENTRY_FEE,
