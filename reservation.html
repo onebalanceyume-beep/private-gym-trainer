@@ -89,7 +89,8 @@ body{font-family:'Noto Serif JP','M PLUS Rounded 1c',sans-serif;background:var(-
           <input type="email" id="email" placeholder="example@email.com" inputmode="email" autocomplete="email">
         </div>
         <div class="fg" style="margin-bottom:16px">
-          <label>希望日 <span class="hint">※日曜・祝日・お盆(8/13〜15)・年末年始(12/30〜1/4)は定休日のためご予約いただけません</span></label>
+          <label>希望日 <span class="hint">※日曜・祝日・お盆(8/13〜15)・年末年始は定休日のためご予約いただけません</span></label>
+          <div class="ny-special" style="margin:8px 0 10px;padding:10px 12px;border:2px solid #b8965a;border-radius:8px;background:#fffaf0;font-size:13px;line-height:1.7;color:#111"><b>年末年始の特別営業</b><br>12/30〜1/4は <b>9:00〜13:00</b>（受付は12:00まで）<br>1/2（土）はお休みです</div>
           <input type="date" id="date" onchange="loadSlots()">
           <div class="today-note">
             ご予約は<b>前日まで</b>受付しています。<br>
@@ -156,6 +157,19 @@ fetch('https://holidays-jp.github.io/api/v1/date.json')
   .catch(()=>{})
   .finally(()=>{initDefaultDate();});
 
+// ▼▼ 特別営業日（2026-2027年末年始）※日付ごと。期間が過ぎたら消してOK ▼▼
+// last＝最終の開始時刻（営業9:00〜13:00、受付12:00まで）
+const SPECIAL_HOURS={
+  '2026-12-30':{last:'12:00'},'2026-12-31':{last:'12:00'},'2027-01-01':{last:'12:00'},
+  '2027-01-03':{last:'12:00'},'2027-01-04':{last:'12:00'}
+};
+const SPECIAL_CLOSED_DATES=['2027-01-02'];
+function filterSpecialSlots(date,slots){
+  const sp=SPECIAL_HOURS[date];
+  if(!sp||!slots)return slots;
+  return slots.filter(s=>String(s.label).padStart(5,'0')<=sp.last.padStart(5,'0'));
+}
+// ▲▲ 特別営業日ここまで ▲▲
 // 休業期間（お盆・年末年始）チェック用リスト
 // 月日のみで判定するので毎年自動的に適用されます。追加したい休業日はここに 'MM-DD' 形式で足してください。
 const CLOSED_MONTH_DAY=[
@@ -164,6 +178,8 @@ const CLOSED_MONTH_DAY=[
   '01-01','01-02','01-03','01-04' // 年始休み
 ];
 function isClosedPeriod(dateStr){
+  if(SPECIAL_CLOSED_DATES.includes(dateStr))return true;
+  if(SPECIAL_HOURS[dateStr])return false;
   return CLOSED_MONTH_DAY.includes(dateStr.slice(5));
 }
 
@@ -184,7 +200,7 @@ function initDefaultDate(){
   const d=new Date(tomorrow);
   for(let i=0;i<30;i++){
     const ymd=_ymd(d);
-    if(!(SKIP_SUNDAY&&d.getDay()===0)&&!holidays[ymd]&&!isClosedPeriod(ymd)){
+    if(SPECIAL_HOURS[ymd]||(!(SKIP_SUNDAY&&d.getDay()===0)&&!holidays[ymd]&&!isClosedPeriod(ymd))){
       document.getElementById('date').value=ymd;
       loadSlots();
       return;
@@ -250,7 +266,7 @@ async function loadSlots(){
   errMsg.style.display='none';
 
   // 日曜日チェック（定休日）
-  if(sel.getDay()===0){
+  if(sel.getDay()===0&&!SPECIAL_HOURS[date]){
     errMsg.textContent='日曜日は定休日のため予約できません。別の日をお選びください。';
     errMsg.style.display='block';
     document.getElementById('date').value='';
@@ -258,7 +274,7 @@ async function loadSlots(){
   }
 
   // 祝日チェック（定休日）
-  if(holidays[date]){
+  if(holidays[date]&&!SPECIAL_HOURS[date]){
     errMsg.textContent='祝日（'+holidays[date]+'）は定休日のため予約できません。別の日をお選びください。';
     errMsg.style.display='block';
     document.getElementById('date').value='';
@@ -267,7 +283,7 @@ async function loadSlots(){
 
   // お盆・年末年始チェック（休業期間）
   if(isClosedPeriod(date)){
-    errMsg.textContent='お盆・年末年始休業期間のため予約できません。別の日をお選びください。';
+    errMsg.textContent=SPECIAL_CLOSED_DATES.includes(date)?'この日はお休みです。別の日をお選びください。':'お盆・年末年始休業期間のため予約できません。別の日をお選びください。';
     errMsg.style.display='block';
     document.getElementById('date').value='';
     return;
@@ -281,7 +297,7 @@ async function loadSlots(){
     loading.style.display='none';
     if(data.error){errMsg.textContent=data.error;errMsg.style.display='block';lastSlotsData=null;return;}
     if(!data.slots||data.slots.length===0){errMsg.textContent='この日は空き枠がありません。別の日をお選びください。';errMsg.style.display='block';lastSlotsData=null;return;}
-    lastSlotsData=data.slots;
+    lastSlotsData=filterSpecialSlots(date,data.slots);
     renderTimeGrid();
   }catch(err){
     if(reqId!==_slotReq)return;
@@ -344,5 +360,6 @@ async function loadMyPageLink(email){
   }catch(err){}
 }
 </script>
+<script>if(new Date()>=new Date('2027-01-05T00:00:00+09:00')){document.querySelectorAll('.ny-special').forEach(e=>e.remove());}</script>
 </body>
 </html>
