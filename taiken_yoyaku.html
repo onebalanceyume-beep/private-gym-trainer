@@ -438,7 +438,7 @@ function initDefaultDate(){
   const d=new Date(tomorrow);
   for(let i=0;i<30;i++){
     const ymd=_ymd(d);
-    if(!SPECIAL_HOURS[ymd]&&!(SKIP_SUNDAY&&d.getDay()===0)&&!holidays[ymd]&&!isClosedPeriod(ymd)){
+    if(SPECIAL_HOURS[ymd]||(!(SKIP_SUNDAY&&d.getDay()===0)&&!holidays[ymd]&&!isClosedPeriod(ymd))){
       document.getElementById('date').value=ymd;
       loadSlots();
       return;
